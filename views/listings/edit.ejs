@@ -24,16 +24,14 @@
        <div class="mb-3">
             <label for="description" class="form-label">description</label>
             <textarea 
-            name="listing[description]" class="form-control" required> 
-            <%= listing.description %> </textarea>
+            name="listing[description]" class="form-control" required><%= listing.description %></textarea>
              <div class="invalid-feedback">Please Enter a Short description!</div>
        </div>
         
          <div class="mb-3">
             Original Listing Image <br>
             <img src="<%= originalImageUrl %>" alt="Hotel Image">
-            
-
+         </div>
 
         <div class="mb-3">
             <label for="image" class="form-label">Upload New Image</label>

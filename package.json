@@ -5,8 +5,12 @@
   "name": "major-project-apnaclg",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "app.js",
   "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "seed": "node init/index.js",
+    "migrate:cloudinary": "node scripts/migrate-cloudinary.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

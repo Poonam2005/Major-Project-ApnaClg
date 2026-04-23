@@ -11,8 +11,8 @@ module.exports.createReview = async(req,res)=>{
 
    await newReview.save();
    await listing.save();
-   req.flash("success", "New Review Created!");
-   res.redirect(`/listings/${listing._id}`);
+   const successMessage = encodeURIComponent("Review added successfully.");
+   res.redirect(`/listings/${listing._id}?success=${successMessage}`);
  }
 
 
@@ -21,6 +21,6 @@ module.exports.createReview = async(req,res)=>{
          let { id ,reviewId } =req.params;
          await Review.findByIdAndDelete(reviewId);
          await Listing.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
-         req.flash("success", "Review Delete!");
-         res.redirect(`/listings/${id}`);
+         const successMessage = encodeURIComponent("Review deleted successfully.");
+         res.redirect(`/listings/${id}?success=${successMessage}`);
      }

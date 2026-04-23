@@ -18,12 +18,11 @@
 </div>
 
 <br>
-<% if(currUser && listing.owner._id.equals(currUser._id)) { %>
+<% if(currUser) { %>
 <div class="btns">
    <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
-   
      <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE">
-      <button class="btn btn-dark offset-5">Delete</button>
+      <button class="btn btn-dark offset-3">Delete</button>
     </form>
    </div>
    <% } %>
@@ -76,6 +75,7 @@
                    <p class="card-text"><%= review.comment %></p>
                     
             </div>
+           <% if (currUser && review.author._id.equals(currUser._id)) { %>
            <form
             class="mb-3"
              method="post"
@@ -83,6 +83,7 @@
             
            <button class="btn btn-sm btn-dark">Delete</button>
            </form>
+           <% } %>
           </div>
          <%} %>
     </div>

@@ -1,4 +1,13 @@
-const Listing = require('../models/listing');
+const Listing = require("../models/listing");
+
+function buildImageData(file) {
+   if (!file) return null;
+
+   return {
+      url: file.secure_url || file.url,
+      filename: file.public_id,
+   };
+}
 
 module.exports.index = async(req,res)=>{
    const allListings = await Listing.find({});
@@ -21,23 +30,26 @@ module.exports.showListing= async(req,res)=>{
     .populate("owner");
     if(!listing){
         req.flash("error", "Listing you requested for does not exit!");
-        res.redirect("/listings");
+        return res.redirect("/listings");
     }
     console.log(listing);
    res.render("listings/show.ejs",{listing});
 };
 
 module.exports.createListing = async (req, res,next) =>{
-    let url =req.file.url;
-    let filename = req.file.public_id;
-    
-    const newListing=new Listing(req.body.listing);
-    newListing.owner = req.user._id;
-    newListing.image = {url,filename};
+    const image = buildImageData(req.file);
+    if (!image) {
+        req.flash("error", "Please upload a listing image.");
+        return res.redirect("/listings/new");
+    }
+
+     const newListing=new Listing(req.body.listing);
+     newListing.owner = req.user._id;
+    newListing.image = image;
    
      await newListing.save();
-     req.flash("success", "New Listing Created!");
-     res.redirect("/listings");
+     const successMessage = encodeURIComponent("Listing added successfully.");
+     res.redirect(`/listings?success=${successMessage}`);
 };
 
 
@@ -46,11 +58,13 @@ module.exports.renderEditForm = async(req,res)=>{
     const listing= await Listing.findById(id);
     if(!listing){
         req.flash("error", "Listing you requested for does not exit!");
-        res.redirect("/listings");
+        return res.redirect("/listings");
     }
 
     let originalImageUrl = listing.image.url;
-   originalImageUrl = originalImageUrl.replace("/upload","/upload/,w_250");
+    if (originalImageUrl.includes("/upload")) {
+      originalImageUrl = originalImageUrl.replace("/upload","/upload/w_250");
+    }
     res.render("listings/edit.ejs",{listing, originalImageUrl});
 }
 
@@ -59,19 +73,17 @@ module.exports.updateListing = async(req,res) =>{
     let listing = await Listing.findByIdAndUpdate(id, {...req.body.listing});
 
     if(typeof req.file !== "undefined"){
-    let url =req.file.url;
-    let filename = req.file.public_id;
-    listing.image = {url, filename};
-    await listing.save();
+      listing.image = buildImageData(req.file);
+      await listing.save();
     }
-    req.flash("success", "Listing Updated!");
-    res.redirect(`/listings/${id}`);
+    const successMessage = encodeURIComponent("Listing updated successfully.");
+    res.redirect(`/listings/${id}?success=${successMessage}`);
 };
 
 module.exports.destroyListing = async (req,res)=>{
     let{id} = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);
-    req.flash("success", "Listing Deleted!");
-    res.redirect("/listings");
+    const successMessage = encodeURIComponent("Listing deleted successfully.");
+    res.redirect(`/listings?success=${successMessage}`);
 };

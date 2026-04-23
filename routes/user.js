@@ -18,13 +18,27 @@ router
 .get(userController.renderLoginForm)
 .post(
     saveRedirectUrl,
-    passport.authenticate("local", {
-         failureRedirect: '/login',
-         failureFlash:true
-        }),
-      userController.login
-      
-      );  
+    (req, res, next) => {
+        passport.authenticate("local", (err, user, info) => {
+            if (err) {
+                return next(err);
+            }
+
+            if (!user) {
+                const errorMessage = encodeURIComponent(info?.message || "Invalid username or password.");
+                return res.redirect(`/login?error=${errorMessage}`);
+            }
+
+            req.logIn(user, (loginErr) => {
+                if (loginErr) {
+                    return next(loginErr);
+                }
+
+                return userController.login(req, res, next);
+            });
+        })(req, res, next);
+    }
+);  
 
 router.get("/logout",userController.logout);
 module.exports = router;

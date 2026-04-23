@@ -1,27 +1,114 @@
+<style>
+  .flash-toast-wrap {
+    position: fixed;
+    top: 5rem;
+    right: 1rem;
+    z-index: 1080;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 280px;
+    max-width: 360px;
+  }
 
-<% if(success && success.length){ %>
+  .flash-toast {
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    color: #fff;
+    transform: translateX(120%);
+    opacity: 0;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+  }
 
-<div class="alert alert-success alert-dismissible fade show col-6 offset-3" role="alert">
+  .flash-toast.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
 
-<%= success %>
-<button type="button"
- class="btn-close" 
- data-bs-dismiss="alert"
-  aria-label="Close"
-  ></button>
-</div>
-<% } %>
+  .flash-toast.success {
+    background: #198754;
+  }
 
+  .flash-toast.error {
+    background: #dc3545;
+  }
 
-<% if(error && error.length){ %>
+  .flash-toast-body {
+    font-weight: 500;
+    padding: 1rem 1.1rem;
+    flex: 1;
+  }
 
-<div class="alert alert-danger alert-dismissible fade show col-6 offset-3" role="alert">
+  .flash-toast-inner {
+    display: flex;
+    align-items: center;
+  }
 
-<%= error %>
-<button type="button"
- class="btn-close" 
- data-bs-dismiss="alert"
-  aria-label="Close"
-  ></button>
-</div>
-<% } %>
+  .flash-toast-close {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0.75rem 1rem 0.75rem 0.5rem;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  (() => {
+    const serverSuccessMessages = <%- JSON.stringify(locals.success || []) %>;
+    const serverErrorMessages = <%- JSON.stringify(locals.error || []) %>;
+    const params = new URLSearchParams(window.location.search);
+    const successMessages = [...serverSuccessMessages];
+    const errorMessages = [...serverErrorMessages];
+
+    if (params.get("success")) {
+      successMessages.push(params.get("success"));
+    }
+
+    if (params.get("error")) {
+      errorMessages.push(params.get("error"));
+    }
+
+    if (!successMessages.length && !errorMessages.length) {
+      return;
+    }
+
+    const wrap = document.createElement("div");
+    wrap.className = "flash-toast-wrap";
+    document.body.appendChild(wrap);
+
+    const createToast = (message, type, delay) => {
+      const toast = document.createElement("div");
+      toast.className = `flash-toast ${type}`;
+      toast.setAttribute("role", "alert");
+      toast.innerHTML = `
+        <div class="flash-toast-inner">
+          <div class="flash-toast-body"></div>
+          <button type="button" class="flash-toast-close" aria-label="Close">&times;</button>
+        </div>
+      `;
+      toast.querySelector(".flash-toast-body").textContent = message;
+      wrap.appendChild(toast);
+
+      const hideToast = () => {
+        toast.classList.remove("show");
+        window.setTimeout(() => toast.remove(), 350);
+      };
+
+      toast.querySelector(".flash-toast-close").addEventListener("click", hideToast);
+
+      requestAnimationFrame(() => {
+        toast.classList.add("show");
+      });
+
+      window.setTimeout(hideToast, delay);
+    };
+
+    successMessages.forEach((message) => createToast(message, "success", 2500));
+    errorMessages.forEach((message) => createToast(message, "error", 3200));
+  })();
+</script>

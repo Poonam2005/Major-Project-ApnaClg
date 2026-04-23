@@ -6,7 +6,7 @@ module.exports.renderSignupForm = (req,res) =>{
     res.render("users/signup.ejs");
 };
 
-module.exports.signup =async(req,res) =>{
+module.exports.signup = async (req, res, next) =>{
     try{
       let {username, email, password} = req.body;
     const newUser = new User({email, username});
@@ -16,23 +16,31 @@ module.exports.signup =async(req,res) =>{
       if(err){
         return next(err);
       }
-      req.flash("success", "Welcome to Wanderlust!");
-    res.redirect("/listings");
+      const successMessage = encodeURIComponent("Signup successful. Welcome to Wanderlust!");
+      req.session.save(() => {
+        res.redirect(`/listings?success=${successMessage}`);
+      });
     });
     } catch(e){
-        req.flash("error", e.message);
-        res.redirect("/signup");
+        const errorMessage = encodeURIComponent(e.message);
+        res.redirect(`/signup?error=${errorMessage}`);
     }
   };
 
   module.exports.renderLoginForm = (req,res) =>{
-    res.render("users/login.ejs");
+    res.render("users/login.ejs", {
+      loginError: req.query.error || (res.locals.error && res.locals.error[0]) || null,
+    });
   }
 
-  module.exports.login =  async(req,res) =>{
-         req.flash("success","Welcome to back wanderlust!");
+  module.exports.login = async (req, res) =>{
+         const successMessage = encodeURIComponent("Login successful. Welcome back to Wanderlust!");
          let redirectUrl = res.locals.redirectUrl || "/listings";
-         res.redirect(redirectUrl);
+         delete req.session.redirectUrl;
+         req.session.save(() => {
+          const separator = redirectUrl.includes("?") ? "&" : "?";
+          res.redirect(`${redirectUrl}${separator}success=${successMessage}`);
+         });
 };
 
 
@@ -40,7 +48,9 @@ module.exports.logout = (req,res,next) =>{
     req.logout((err)=>{
         if(err){    return  next(err);
         }
-        req.flash("success","You are Logout!");
-        res.redirect("/listings");
+        const successMessage = encodeURIComponent("Logged out successfully.");
+        req.session.save(() => {
+          res.redirect(`/listings?success=${successMessage}`);
+        });
     });};
 
